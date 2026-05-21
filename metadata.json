@@ -1,0 +1,6 @@
+{
+  "name": "Routine Tracker",
+  "description": "An elegant and fully-featured Android application for tracking daily routines, managing notification alerts, visual calendar history, and completion analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
