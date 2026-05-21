@@ -699,7 +699,7 @@ fun RoutineTodayCard(
                         Icon(Icons.AutoMirrored.Outlined.Note, contentDescription = "Note Icon", tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (record!!.notes.isNotBlank()) record.notes else "Add a progress note...",
+                            text = if (record?.notes?.isNotBlank() == true) record.notes else "Add a progress note...",
                             style = MaterialTheme.typography.bodySmall.copy(
                                 color = MaterialTheme.colorScheme.outline,
                                 fontWeight = FontWeight.SemiBold
@@ -1002,14 +1002,14 @@ fun StatsTabContent(
             try {
                 var prevCal = Calendar.getInstance()
                 // Starting today or yesterday
-                val latestDateObj = formatStr.parse(datesWithCompletions[0])!!
+                val latestDateObj = formatStr.parse(datesWithCompletions[0]) ?: Date()
                 prevCal.time = latestDateObj
 
                 current = 1
                 longest = 1
 
                 for (idx in 1 until datesWithCompletions.size) {
-                    val nextDateObj = formatStr.parse(datesWithCompletions[idx])!!
+                    val nextDateObj = formatStr.parse(datesWithCompletions[idx]) ?: Date()
                     val temp = Calendar.getInstance().apply { time = nextDateObj }
                     
                     // Subtract 1 day
@@ -1329,8 +1329,6 @@ fun AddEditRoutineDialog(
     val categories = listOf("Wellness", "Fitness", "Work", "Learning", "Chores", "Custom")
     val colors = listOf("#2196F3", "#9C27B0", "#FF5722", "#4CAF50", "#E91E63", "#00BCD4", "#FFC107")
 
-    var showTimePickerState by remember { mutableStateOf(false) }
-
     Dialog(onDismissRequest = onDismiss) {
         Card(
             modifier = Modifier
@@ -1469,10 +1467,22 @@ fun AddEditRoutineDialog(
                         timeMinute,
                         if (timeHour < 12) "AM" else "PM"
                     )
+                    val context = LocalContext.current
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { showTimePickerState = true }
+                            .clickable {
+                                android.app.TimePickerDialog(
+                                    context,
+                                    { _, hr, min ->
+                                        timeHour = hr
+                                        timeMinute = min
+                                    },
+                                    timeHour,
+                                    timeMinute,
+                                    false
+                                ).show()
+                            }
                             .padding(vertical = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
@@ -1482,36 +1492,6 @@ fun AddEditRoutineDialog(
                             Text(text = displayTime, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary))
                         }
                         Icon(Icons.Default.AccessTime, contentDescription = "Time selector", tint = MaterialTheme.colorScheme.primary)
-                    }
-
-                    if (showTimePickerState) {
-                        val state = rememberTimePickerState(
-                            initialHour = timeHour,
-                            initialMinute = timeMinute,
-                            is24Hour = false
-                        )
-                        Dialog(onDismissRequest = { showTimePickerState = false }) {
-                            Card(shape = RoundedCornerShape(16.dp)) {
-                                Column(
-                                    modifier = Modifier.padding(16.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    TimePicker(state = state)
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.End
-                                    ) {
-                                        TextButton(onClick = { showTimePickerState = false }) { Text("Cancel") }
-                                        TextButton(onClick = {
-                                            timeHour = state.hour
-                                            timeMinute = state.minute
-                                            showTimePickerState = false
-                                        }) { Text("Confirm") }
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
 
